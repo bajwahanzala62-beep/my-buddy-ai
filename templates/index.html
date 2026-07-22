@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Buddy — AI Assistant</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-top">
+            <div class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
+                <span class="brand-name">My Buddy</span>
+            </div>
+            <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <button class="new-chat-btn" id="clearChatBtn">
+            <i class="fa-solid fa-plus"></i>
+            New chat
+        </button>
+
+        <div class="history-list" id="historyList">
+            <div class="history-empty" id="historyEmpty">No conversations yet</div>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main -->
+    <main class="main">
+
+        <div class="aurora">
+            <span class="blob blob-a"></span>
+            <span class="blob blob-b"></span>
+            <span class="blob blob-c"></span>
+        </div>
+
+        <header class="topbar">
+
+            <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-title">
+                <h1>My Buddy</h1>
+                <p>Your AI assistant, always listening</p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="icon-btn" id="muteBtn" title="Mute voice replies" aria-label="Mute voice replies">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <button class="icon-btn" id="stopVoiceBtn" title="Stop speaking" aria-label="Stop speaking">
+                    <i class="fa-solid fa-stop"></i>
+                </button>
+
+                <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+        <div id="chat-box">
+
+            <div class="bot-message">
+                <div class="avatar bot-avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="bubble">
+                    <div class="bubble-text">Hey, I'm My Buddy 👋<br>What can I help you with today?</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="image-preview" id="imagePreview">
+            <img id="imagePreviewThumb" alt="Selected image">
+            <div class="preview-file-icon" id="previewFileIcon">
+                <i class="fa-solid fa-file-pdf"></i>
+            </div>
+            <span id="imagePreviewName"></span>
+            <button class="icon-btn" id="removeImageBtn" aria-label="Remove attachment">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="input-area">
+
+            <button class="icon-btn attach-btn" id="attachBtn" title="Attach image or PDF" aria-label="Attach image or PDF">
+                <i class="fa-solid fa-paperclip"></i>
+            </button>
+
+            <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" hidden>
+
+            <button class="icon-btn mic-btn" id="micBtn" onclick="startVoice()" title="Speak" aria-label="Speak">
+                <i class="fa-solid fa-microphone"></i>
+                <span class="mic-ring"></span>
+            </button>
+
+            <input
+                type="text"
+                id="message"
+                placeholder="Ask My Buddy anything...">
+
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send" aria-label="Send">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
