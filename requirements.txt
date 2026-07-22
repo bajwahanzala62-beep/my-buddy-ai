@@ -4,3 +4,5 @@ groq
 python-dotenv
 pypdf
 langdetect
+edge-tts
+pygame

@@ -1,11 +1,11 @@
 import base64
 import json
-from threading import Thread
+import threading
 
 from flask import Flask, render_template, request, jsonify, Response, stream_with_context
 
 from llm import ask_ai_stream
-from text_to_speech import speak, stop_speaking
+from text_to_speech import StreamingSpeaker, stop_speaking
 from pdf_reader import extract_pdf_text
 
 from database.database import (
@@ -32,6 +32,21 @@ MAX_PDF_BYTES = 8 * 1024 * 1024    # 8MB
 # Create database if it doesn't exist
 create_tables()
 
+# Tracks whichever reply is currently being spoken, so a new message
+# (or the stop button) can interrupt it cleanly.
+speaker_lock = threading.Lock()
+current_speaker = None
+
+
+def _set_current_speaker(speaker):
+
+    global current_speaker
+
+    with speaker_lock:
+        if current_speaker:
+            current_speaker.stop()
+        current_speaker = speaker
+
 
 @app.route("/")
 def home():
@@ -57,8 +72,8 @@ def new_chat():
 def chat():
     """
     Accepts a message and an optional attachment (image or PDF), streams
-    the AI reply back as Server-Sent Events, then saves the exchange and
-    speaks it.
+    the AI reply back as Server-Sent Events - speaking it sentence by
+    sentence as it's generated - then saves the exchange.
     """
 
     message = request.form.get("message", "").strip()
@@ -123,7 +138,7 @@ def chat():
         model_prompt = (
             f'The user attached a PDF named "{pdf_filename}". '
             f"Here is its extracted text:\n\n---\n{pdf_text}\n---\n\n"
-            f"User question: {message or 'Please summarize this document.'}"
+            f"User request: {message or 'Please summarize this document.'}"
         )
     else:
         model_prompt = message
@@ -138,6 +153,10 @@ def chat():
     def generate():
 
         full_reply = ""
+        speaker = StreamingSpeaker() if voice_enabled else None
+
+        if speaker:
+            _set_current_speaker(speaker)
 
         # Tell the frontend which conversation this belongs to right away,
         # in case it was just created.
@@ -145,7 +164,12 @@ def chat():
 
         try:
             for piece in ask_ai_stream(model_prompt, conversation_id, image_data_url):
+
                 full_reply += piece
+
+                if speaker:
+                    speaker.feed(piece)
+
                 yield f"data: {json.dumps({'delta': piece})}\n\n"
 
         except Exception as e:
@@ -153,16 +177,16 @@ def chat():
             print("Stream Error:", e)
 
             full_reply = full_reply or "Something went wrong."
+
+            if speaker:
+                speaker.feed(full_reply)
+
             yield f"data: {json.dumps({'delta': full_reply})}\n\n"
 
-        save_chat(conversation_id, stored_message, full_reply)
+        if speaker:
+            speaker.flush()
 
-        if voice_enabled:
-            Thread(
-                target=speak,
-                args=(full_reply,),
-                daemon=True
-            ).start()
+        save_chat(conversation_id, stored_message, full_reply)
 
         yield f"data: {json.dumps({'done': True})}\n\n"
 
@@ -214,6 +238,10 @@ def remove_conversation(conversation_id):
 def stop_voice():
 
     try:
+        with speaker_lock:
+            if current_speaker:
+                current_speaker.stop()
+
         stop_speaking()
 
         return jsonify({"success": True})
